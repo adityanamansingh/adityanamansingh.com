@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Header from "@/components/Header";
 import SiteFooter from "@/components/SiteFooter";
+import Reveal from "@/components/Reveal";
 import { CountUp } from "@/components/Editorial";
 import { projects } from "@/data/projects";
 import { getImages } from "@/lib/images";
@@ -60,19 +61,19 @@ export default async function CaseStudy({ params }: Props) {
           )}
 
           {p.results.length > 0 && (
-            <section aria-labelledby="results" className="mt-12">
+            <Reveal as="section" aria-labelledby="results" className="mt-12">
               <h2 id="results" className="mono-label">Results</h2>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4">
                 {p.results.map((r) => <li key={r.label}><div className="impact-card"><p className="text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold leading-none tracking-tight tabular-nums"><CountUp value={r.value} /></p><p className="mt-3 text-sm leading-snug text-muted first-letter:uppercase">{r.label}</p></div></li>)}
               </ul>
-            </section>
+            </Reveal>
           )}
 
           {p.story.map((s) => (
-            <section key={s.heading} className="mt-12 grid gap-4 border-t border-line pt-8 md:grid-cols-[14rem_1fr]">
+            <Reveal as="section" key={s.heading} className="mt-12 grid gap-4 border-t border-line pt-8 md:grid-cols-[14rem_1fr]">
               <h2 className="text-2xl font-semibold tracking-tight">{s.heading}</h2>
               <ul className="list-disc space-y-2.5 pl-5 text-lg text-muted marker:text-accent">{s.points.map((pt) => <li key={pt} className="text-fg/90">{pt}</li>)}</ul>
-            </section>
+            </Reveal>
           ))}
 
           {gallery.length > 0 && (

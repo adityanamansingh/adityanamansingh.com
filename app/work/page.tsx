@@ -26,7 +26,7 @@ export default function WorkPage() {
           <h1 className="hero-title mt-4 max-w-4xl">Things I&apos;ve <span className="serif text-accent">built</span></h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl">Products, platforms and client websites.</p>
         </header>
-        <div className="mt-8 sm:mt-10"><WorkRows list={projects} images={images} level={2} /></div>
+        <div className="mt-8 sm:mt-10"><WorkRows list={projects} images={images} level={2} eagerFirst /></div>
       </main>
       <SiteFooter />
     </>

@@ -4,6 +4,7 @@ import { LazyMotion, domAnimation, MotionConfig } from "framer-motion";
 import dynamic from "next/dynamic";
 import Tile from "./Tile";
 import SiteFooter from "./SiteFooter";
+import Reveal from "./Reveal";
 import { ImpactStrip, StackTile } from "./Showcase";
 import { EditorialHero, EditorialWork } from "./Editorial";
 import type { PanelId } from "./Panel";
@@ -13,10 +14,10 @@ import { track } from "@/lib/analytics";
 
 function GroupHeading({ id, title, accent, sub }: { id: string; title: string; accent: string; sub: string }) {
   return (
-    <div className="col-span-full mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 border-b border-line pb-4 first:mt-0">
+    <Reveal className="col-span-full mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 border-b border-line pb-4 first:mt-0">
       <h2 id={id} className="text-3xl font-semibold tracking-tight sm:text-4xl">{title} <span className="serif text-accent">{accent}</span></h2>
       <p className="max-w-md text-muted">{sub}</p>
-    </div>
+    </Reveal>
   );
 }
 

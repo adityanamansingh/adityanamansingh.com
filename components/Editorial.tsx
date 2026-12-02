@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
 import { profile, metrics } from "@/data/profile";
 import { projects, type Project } from "@/data/projects";
 import type { Images } from "./tiles";
+import Reveal from "./Reveal";
 
 // Editorial hero and work sections (replaced the hero/portrait/work tiles on 2026-12-02 for a bolder first impression).
 
@@ -94,12 +95,12 @@ function Cover({ p, images, sizes, className = "" }: { p: Project; images: Image
   );
 }
 
-export function WorkRows({ list, images, level = 3 }: { list: Project[]; images: Images; level?: 2 | 3 }) {
+export function WorkRows({ list, images, level = 3, eagerFirst = false }: { list: Project[]; images: Images; level?: 2 | 3; eagerFirst?: boolean }) {
   const H = level === 2 ? "h2" : "h3";
   return (
     <ol className="space-y-4 sm:space-y-5">
       {list.map((p, i) => (
-        <li key={p.slug} className="group exp-card exp-card--lead grid items-center gap-6 lg:grid-cols-12 lg:gap-14">
+        <Reveal as="li" key={p.slug} skip={eagerFirst && i === 0} className="group exp-card exp-card--lead grid items-center gap-6 lg:grid-cols-12 lg:gap-14">
           <span aria-hidden="true" className={`exp-card-num ${i % 2 ? "exp-card-num--left" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
           <Link href={`/work/${p.slug}`} tabIndex={-1} aria-hidden="true" className={`relative block lg:col-span-7 ${i % 2 ? "lg:order-2" : ""}`}>
             <Cover p={p} images={images} sizes="(min-width: 1024px) 58vw, 100vw" className="aspect-[16/10] rounded-[1.75rem] border border-line" />
@@ -127,7 +128,7 @@ export function WorkRows({ list, images, level = 3 }: { list: Project[]; images:
             )}
             <Link href={`/work/${p.slug}`} className="btn-ghost mt-7">Read the case study<span className="sr-only">: {p.title}</span> <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </div>
-        </li>
+        </Reveal>
       ))}
     </ol>
   );

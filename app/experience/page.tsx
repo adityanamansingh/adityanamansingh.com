@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Header from "@/components/Header";
 import SiteFooter from "@/components/SiteFooter";
+import Reveal from "@/components/Reveal";
 import { experience, orgOf } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { pageMeta, experienceJsonLd } from "@/lib/seo";
@@ -39,7 +40,7 @@ export default function ExperiencePage() {
             const stack = "stack" in e && e.stack ? e.stack : [];
             const studies = (caseStudies[orgName] ?? []).map((s) => projects.find((p) => p.slug === s)).filter((p) => !!p);
             return (
-              <li key={e.role + e.org} className={`exp-card grid gap-6 lg:grid-cols-12 lg:gap-14 ${earlier ? "" : "exp-card--lead"}`}>
+              <Reveal as="li" key={e.role + e.org} skip={i === 0} className={`exp-card grid gap-6 lg:grid-cols-12 lg:gap-14 ${earlier ? "" : "exp-card--lead"}`}>
                 <span aria-hidden="true" className="exp-card-num">{String(i + 1).padStart(2, "0")}</span>
                 <div className={`relative lg:col-span-4 ${earlier ? "" : "lg:sticky lg:top-24 lg:self-start"}`}>
                   <p className="mono-label flex flex-wrap gap-x-3"><span className="text-accent">{String(i + 1).padStart(2, "0")}</span><span>{e.period}</span></p>
@@ -72,7 +73,7 @@ export default function ExperiencePage() {
                     </p>
                   )}
                 </div>
-              </li>
+              </Reveal>
             );
           })}
         </ol>
