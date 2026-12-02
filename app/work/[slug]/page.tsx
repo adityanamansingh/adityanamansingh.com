@@ -13,6 +13,8 @@ import { caseStudyJsonLd, pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// Only the known case studies exist (static export); any other slug is a plain 404.
+export const dynamicParams = false;
 export function generateStaticParams() { return projects.map((p) => ({ slug: p.slug })); }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

@@ -84,12 +84,12 @@ export function EditorialHero({ images }: { images: Images }) {
 // The home page shows these four as large rows; /work lists every project the same way.
 const FEATURED = ["mono-solutions", "admitquest", "collegesearch", "ikio-technologies"];
 
-function Cover({ p, images, sizes, className = "" }: { p: Project; images: Images; sizes: string; className?: string }) {
+function Cover({ p, images, sizes, className = "", eager = false }: { p: Project; images: Images; sizes: string; className?: string; eager?: boolean }) {
   const cover = images[`project-${p.slug}`];
   return (
     <div style={p.coverBg ? { background: p.coverBg } : undefined} className={`relative overflow-hidden bg-tile2 ${className}`}>
       {cover
-        ? <Image src={cover} alt="" unoptimized={cover.split("?")[0].endsWith(".svg")} fill sizes={sizes} className={`transition duration-700 ease-out group-hover:scale-[1.04] ${p.coverBg ? "object-contain" : "object-cover object-top"}`} />
+        ? <Image src={cover} alt="" unoptimized={cover.split("?")[0].endsWith(".svg")} fill sizes={sizes} priority={eager} className={`transition duration-700 ease-out group-hover:scale-[1.04] ${p.coverBg ? "object-contain" : "object-cover object-top"}`} />
         : <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-6xl font-semibold tracking-tighter text-line2">{p.title.slice(0, 2)}</span>}
     </div>
   );
@@ -103,7 +103,7 @@ export function WorkRows({ list, images, level = 3, eagerFirst = false }: { list
         <Reveal as="li" key={p.slug} skip={eagerFirst && i === 0} className="group exp-card exp-card--lead grid items-center gap-6 lg:grid-cols-12 lg:gap-14">
           <span aria-hidden="true" className={`exp-card-num ${i % 2 ? "exp-card-num--left" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
           <Link href={`/work/${p.slug}`} tabIndex={-1} aria-hidden="true" className={`relative block lg:col-span-7 ${i % 2 ? "lg:order-2" : ""}`}>
-            <Cover p={p} images={images} sizes="(min-width: 1024px) 58vw, 100vw" className="aspect-[16/10] rounded-[1.75rem] border border-line" />
+            <Cover p={p} images={images} eager={eagerFirst && i === 0} sizes="(min-width: 1024px) 58vw, 100vw" className="aspect-[16/10] rounded-[1.75rem] border border-line" />
           </Link>
           <div className="relative lg:col-span-5">
             <p className="mono-label flex flex-wrap gap-x-3"><span className="text-accent">{String(i + 1).padStart(2, "0")}</span><span>{p.kind}</span>{p.year !== "—" && <span>{p.year}</span>}</p>
