@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { useActive } from "./NavLinks";
 
 // Section links for small screens (the inline nav is hidden below md). Simple disclosure: Esc / outside tap / link tap closes it.
 export default function MobileMenu({ items }: { items: [string, string][] }) {
   const [open, setOpen] = useState(false);
+  const active = useActive();
   const wrap = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -22,7 +24,7 @@ export default function MobileMenu({ items }: { items: [string, string][] }) {
       {open && (
         <ul id="mobile-menu" className="absolute inset-x-0 top-full z-50 border-b border-line bg-bg px-4 pb-3 pt-1 shadow-xl">
           {items.map(([l, h]) => (
-            <li key={h}><a href={h} onClick={() => setOpen(false)} className="flex min-h-12 items-center border-b border-line/60 text-base last:border-0 hover:text-accent">{l}</a></li>
+            <li key={h}><a href={h} aria-current={active(h)} onClick={() => setOpen(false)} className={`flex min-h-12 items-center gap-2 border-b border-line/60 text-base last:border-0 hover:text-accent ${active(h) ? "font-medium text-accent" : ""}`}>{active(h) && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand" />}{l}</a></li>
           ))}
         </ul>
       )}

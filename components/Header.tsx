@@ -4,6 +4,7 @@ import { profile } from "@/data/profile";
 import ThemeToggle from "./ThemeToggle";
 import MobileMenu from "./MobileMenu";
 import Logo from "./Logo";
+import NavLinks from "./NavLinks";
 
 const nav: [string, string][] = [["Work", "/work"], ["Terminal", "/#terminal"], ["Experience", "/experience"], ["Contact", "/#contact"]];
 
@@ -15,9 +16,7 @@ export default function Header() {
           <Logo />
           <span aria-hidden="true" className="truncate max-[359px]:sr-only min-[440px]:hidden">Aditya Singh</span><span aria-hidden="true" className="truncate max-[439px]:hidden">Aditya Naman Singh</span><span className="sr-only">Aditya Naman Singh, home</span>
         </Link>
-        <ul className="hidden items-center gap-1 text-sm text-muted md:flex">
-          {nav.map(([l, h]) => <li key={h}><Link href={h} className="rounded-full px-3 py-2 transition hover:bg-tile2 hover:text-fg">{l}</Link></li>)}
-        </ul>
+        <NavLinks items={nav} />
         <div className="flex shrink-0 items-center gap-2">
           <MobileMenu items={nav} />
           <ThemeToggle />
