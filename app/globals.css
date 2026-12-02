@@ -83,3 +83,31 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .logo-cursor { animation: logo-blink 1.2s steps(2, jump-none) infinite; }
 @keyframes logo-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .15; } }
 @media (prefers-reduced-motion: reduce) { .logo-cursor { animation: none; } }
+
+/* Editorial hero headline (components/Editorial.tsx). */
+.hero-title { font-size: clamp(2.6rem, 5.3vw, 5.25rem); font-weight: 600; line-height: 0.95; letter-spacing: -0.035em; text-wrap: balance; }
+
+/* Impact strip under the hero (components/Showcase.tsx). Bigger type and an accent edge so it reads differently from the tiles. */
+.impact-card { position: relative; display: flex; height: 100%; flex-direction: column; border-radius: 1.25rem; padding: 1.1rem 1rem 1rem;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 14%, var(--tile)), var(--tile) 60%); border: 1px solid var(--line);
+  transition: border-color .2s, transform .2s; }
+.impact-card::before { content: ""; position: absolute; left: 1rem; top: 0; width: 2.5rem; height: 3px; border-radius: 0 0 3px 3px; background: var(--brand); }
+.impact-card:hover { border-color: var(--line-2); transform: translateY(-2px); }
+@media (min-width: 640px) { .impact-card { border-radius: 1.5rem; padding: 1.5rem 1.5rem 1.25rem; } .impact-card::before { left: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { .impact-card:hover { transform: none; } }
+
+/* Stack tile chips (components/Showcase.tsx): logo + name; the logo is muted until hovered or focused, then the brand colour. */
+.stack-logo { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; padding: 0 0.85rem 0 0.7rem; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--tile-2); color: var(--fg); font-size: 0.8125rem; white-space: nowrap; transition: border-color .15s, transform .15s; }
+.stack-logo > svg, .stack-logo-text { flex: none; color: var(--muted); transition: color .15s; }
+.stack-logo-text { font-size: 0.6875rem; font-weight: 700; }
+.stack-logo:hover, .stack-logo.is-on { border-color: var(--line-2); transform: translateY(-1px); }
+[data-theme="dark"] .stack-logo:hover > :first-child, [data-theme="dark"] .stack-logo.is-on > :first-child { color: var(--c-dark); }
+[data-theme="light"] .stack-logo:hover > :first-child, [data-theme="light"] .stack-logo.is-on > :first-child { color: var(--c-light); }
+@media (pointer: coarse) { .stack-logo { min-height: 2.75rem; } }
+@media (prefers-reduced-motion: reduce) { .stack-logo:hover, .stack-logo.is-on { transform: none; } }
+@media (forced-colors: active) { .stack-logo { border-color: ButtonText; } }
+
+/* Large faint name under the footer, cut by the page bottom. Decorative. */
+.footer-wordmark { margin: 2.5rem 0 -0.16em; overflow: hidden; text-align: center; white-space: nowrap; font-weight: 600; letter-spacing: -0.045em; line-height: 1;
+  font-size: clamp(2.5rem, 9.2vw, 9.5rem); color: var(--line); user-select: none; }

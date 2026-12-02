@@ -220,3 +220,16 @@ export const now = [
   { label: "Exploring", value: "Gemini, Vertex AI and multimodal RAG" },
   { label: "Off-screen", value: "Trekking, music, dance, and moving between places" },
 ];
+
+// Impact strip under the hero: picked from each project's own `results`, so every number stays tied to its project.
+const pickResult = (slug: string, value: string) => {
+  const p = projects.find((x) => x.slug === slug)!;
+  const r = p.results.find((x) => x.value === value)!;
+  return { ...r, slug, project: p.title };
+};
+export const impact = [
+  pickResult("collegesearch", "9s → 0.6s"),
+  pickResult("collegesearch", "1.4L+"),
+  pickResult("collegesearch", "~1,700"),
+  pickResult("mono-solutions", "20+"),
+];

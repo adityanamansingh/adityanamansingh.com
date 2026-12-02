@@ -19,7 +19,7 @@ const HELP: [string, string][] = [
   ["clear", "clear the screen"],
 ];
 
-export default function Terminal({ focusKey }: { focusKey?: number }) {
+export default function Terminal() {
   const router = useRouter();
   const [lines, setLines] = useState<Line[]>([]);
   const [value, setValue] = useState("");
@@ -32,15 +32,6 @@ export default function Terminal({ focusKey }: { focusKey?: number }) {
   const push = useCallback((node: ReactNode) => { const id = ++idRef.current; setLines((l) => [...l, { id, node }]); return id; }, []);
 
   useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight }); }, [lines]);
-  useEffect(() => { if (focusKey) inputRef.current?.focus({ preventScroll: true }); }, [focusKey]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, [contenteditable], [role=dialog]")) return;
-      if (e.key === "/" || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); document.getElementById("terminal")?.scrollIntoView({ block: "center" }); inputRef.current?.focus({ preventScroll: true }); }
-    };
-    addEventListener("keydown", onKey); return () => removeEventListener("keydown", onKey);
-  }, []);
 
   const projectByArg = useCallback((arg: string) => {
     const n = Number(arg);
@@ -119,7 +110,7 @@ export default function Terminal({ focusKey }: { focusKey?: number }) {
       <form className="flex items-center gap-2 border-t border-line px-3 py-2" onSubmit={(e) => { e.preventDefault(); const v = value; setValue(""); void run(v); }}>
         <label htmlFor="term-input" className="text-accent" aria-hidden="true">$</label>
         <input id="term-input" ref={inputRef} value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false}
-          aria-label="Type a command" placeholder="type help  ( / to focus )" className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-fg placeholder:text-muted sm:min-h-9 sm:text-[13px]"
+          aria-label="Type a command" placeholder="type help" className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-fg placeholder:text-muted sm:min-h-9 sm:text-[13px]"
           onKeyDown={(e) => {
             if (e.key === "ArrowUp") { e.preventDefault(); histPos.current = Math.min(histPos.current + 1, hist.current.length - 1); setValue(hist.current[histPos.current] ?? ""); }
             if (e.key === "ArrowDown") { e.preventDefault(); histPos.current = Math.max(histPos.current - 1, -1); setValue(hist.current[histPos.current] ?? ""); }

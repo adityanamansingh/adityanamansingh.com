@@ -8,5 +8,6 @@ const nextConfig = {
   compress: true,
   // The image optimizer needs a server, so images are served as-is (already small AVIF/WebP/JPG). Cache headers live in public/_headers.
   images: { unoptimized: true },
+  experimental: { agentUpgrade: "security" },
 };
 export default nextConfig;

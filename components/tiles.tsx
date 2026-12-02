@@ -3,62 +3,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { track } from "@/lib/analytics";
 import Image from "next/image";
-import { animate, useInView } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Compass, Copy, Disc3, Download, ExternalLink, Music2, Plane, Tent, Waves, type LucideIcon } from "lucide-react";
-import { profile, metrics, orgOf, experience, certifications, certGroupOf, skillGroups, skillInfo, testimonials } from "@/data/profile";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Compass, Copy, Disc3, ExternalLink, Music2, Plane, Tent, Waves, type LucideIcon } from "lucide-react";
+import { profile, orgOf, experience, certifications, certGroupOf, testimonials } from "@/data/profile";
 import { projects, now, type Project } from "@/data/projects";
 import gh from "@/data/github.json";
 import { copyText } from "@/lib/copy";
+import { CountUp } from "./Editorial";
 
 export type Images = Record<string, string>;
 export const hashOf = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(16).padStart(7, "0").slice(0, 7); };
-
-function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const [n, setN] = useState(0);
-  useEffect(() => { if (!inView) return; const c = animate(0, value, { duration: 1.4, ease: "easeOut", onUpdate: (v) => setN(Math.round(v)) }); return () => c.stop(); }, [inView, value]);
-  return <span ref={ref}><span aria-hidden="true">{n.toLocaleString("en-US")}{suffix}</span><span className="sr-only">{value.toLocaleString("en-US")}{suffix}</span></span>;
-}
-
-/* ---------- Hero ---------- */
-export function HeroTile({ onWork }: { onWork: () => void }) {
-  return (
-    <div className="flex h-full flex-col justify-between gap-8">
-      <div>
-        <p className="inline-flex items-center gap-2 rounded-full border border-line2 px-3 py-1 text-sm text-muted">
-          <span aria-hidden="true" className="pulse-dot h-2 w-2 rounded-full bg-brand" />
-          {profile.available ? "Available for freelance" : "Heads down"} · {profile.location}
-        </p>
-        <h1 className="mt-5 text-[clamp(2.4rem,5.6vw,4.6rem)] font-semibold leading-[1.02] tracking-tight">
-          Full-stack engineer who ships <span className="serif text-accent">AI</span> products that last.
-        </h1>
-        <p className="mt-5 max-w-xl text-lg text-muted">
-          I&apos;m {profile.name.split(" ")[0]}, a Senior Software Engineer at Mono Solutions. Six years across Laravel, Node.js, Vue and Gemini, from design systems and billing to RAG chatbots.
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <button onClick={onWork} className="btn-primary">See my work <ArrowDown size={16} aria-hidden="true" /></button>
-          <a href={profile.cv} download className="btn-ghost"><Download size={16} aria-hidden="true" /> Résumé</a>
-        </div>
-      </div>
-      <dl className="grid grid-cols-3 gap-4 border-t border-line pt-5">
-        {metrics.map((m) => (
-          <div key={m.label}><dt className="order-2 whitespace-nowrap text-sm text-muted">{m.label}</dt><dd className="text-2xl font-semibold tabular-nums"><Counter value={m.value} suffix={m.suffix} /></dd></div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
-/* ---------- Portrait ---------- */
-export function PortraitTile({ images }: { images: Images }) {
-  const src = images.portrait ?? "/photo.jpg";
-  return (
-    <div className="relative -mx-5 -mb-5 -mt-5 flex-1 overflow-hidden">
-      <Image src={src} alt={`Portrait of ${profile.name}`} fill priority sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover object-[50%_30%]" />
-    </div>
-  );
-}
 
 /* ---------- GitHub heatmap ---------- */
 type Day = { date: string; count: number; level: number };
@@ -99,7 +52,7 @@ export function GitHubTile() {
     <div className="flex h-full flex-col justify-between gap-3">
       <dl className="grid grid-cols-3 gap-3">
         {[[gh.total, "contributions / yr"], [gh.activeDays, "active days"], [gh.bestStreak, "day best streak"]].map(([v, l]) => (
-          <div key={String(l)}><dd className="text-2xl font-semibold tabular-nums"><Counter value={Number(v)} /></dd><dt className="text-xs text-muted">{l}</dt></div>
+          <div key={String(l)}><dd className="text-2xl font-semibold tabular-nums"><CountUp value={String(v)} /></dd><dt className="text-xs text-muted">{l}</dt></div>
         ))}
       </dl>
       <Heatmap weeksToShow={30} />
@@ -182,55 +135,13 @@ export function ProjectCard({ p, images, className = "", featured = false }: { p
     </Link>
   );
 }
-export function ProjectsTile({ images }: { images: Images }) {
-  // Only projects that have a cover image; the rest stay in the "all work" dialog until a cover is added.
-  const list = projects.filter((p) => images[`project-${p.slug}`]);
-  const rem = list.length % 3;
-  return (
-    <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-6">
-      {list.map((p, i) => {
-        // 6-column grid: cards take 2 columns; a leftover pair takes 3 each, a lone leftover card spans the row (the lead project).
-        const span = rem === 1 && i === 0 ? "sm:col-span-6" : rem === 2 && i >= list.length - 2 ? "sm:col-span-3" : "sm:col-span-2";
-        return <ProjectCard key={p.slug} p={p} images={images} featured={span === "sm:col-span-6"} className={span} />;
-      })}
-    </div>
-  );
-}
-
-/* ---------- Skills ---------- */
-export function SkillsTile() {
-  const [active, setActive] = useState<string | null>(null);
-  const used = active ? projects.filter((p) => p.stack.some((s) => s.toLowerCase().includes(active.toLowerCase()))).map((p) => p.title) : [];
-  const [all, setAll] = useState(false);
-  return (
-    <div className="flex h-full flex-col gap-4">
-      <div className="sm:columns-2 sm:gap-x-6">
-        {skillGroups.map((g, gi) => (
-          <div key={g.group} className={`mb-3.5 break-inside-avoid ${gi >= 6 && !all ? "hidden" : ""}`}>
-            <p className="mono-label !text-[11px]">{g.group}</p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {g.items.map((s) => (
-                <button key={s} onMouseEnter={() => setActive(s)} onFocus={() => setActive(s)} onMouseLeave={() => setActive(null)} onBlur={() => setActive(null)} aria-describedby="skill-caption" className="chip !min-h-7 !px-2.5 !py-1 !text-xs">{s}</button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-      <button type="button" onClick={() => setAll((a) => !a)} aria-expanded={all} className="tap -mt-1 self-start text-sm text-accent underline underline-offset-4">{all ? "Show fewer skills" : `Show ${skillGroups.length - 6} more skill areas`}</button>
-      <p id="skill-caption" aria-live="polite" className="mt-auto min-h-[3.25rem] border-t border-line pt-3 text-sm text-muted">
-        {active ? <><span className="text-accent">{active}</span>{skillInfo[active] ? `: ${skillInfo[active]}` : ""}{used.length > 0 && <span className="text-fg"> Used in {used.join(", ")}.</span>}</> : "Hover or focus a skill to see where I've used it."}
-      </p>
-    </div>
-  );
-}
-
 /* ---------- Certifications ---------- */
 export function CertsTile({ onAll }: { onAll: () => void }) {
-  // Most relevant first (flagged `top` in data/profile.ts, kept in that order); the full list opens in the dialog.
-  const featured = certifications.filter((c) => "top" in c && c.top);
+  // The first 4 flagged `top` in data/profile.ts (in that order); the full list opens in the dialog.
+  const featured = certifications.filter((c) => "top" in c && c.top).slice(0, 4);
   return (
-    <div className="flex h-full flex-col gap-5">
-      <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="flex h-full flex-col gap-4">
+      <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
         {featured.map((c) => <li key={c.title} className="border-l-2 border-line pl-3"><p className="text-sm font-medium leading-snug">{c.title}</p><p className="text-xs text-muted">{c.org} · {c.period}</p></li>)}
       </ul>
       <button type="button" onClick={onAll} aria-haspopup="dialog" className="tap self-start text-sm text-accent underline underline-offset-4">Show all {certifications.length} certifications</button>
