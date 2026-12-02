@@ -111,7 +111,14 @@ export function GitLog({ limit, verbose }: { limit?: number; verbose?: boolean }
     </>
   );
 }
-export function ExperienceTile() { return <GitLog />; }
+export function ExperienceTile() {
+  return (
+    <>
+      <GitLog />
+      <Link href="/experience" className="tap mt-3 inline-flex items-center gap-1.5 text-sm text-accent underline underline-offset-4">Full experience <ArrowRight size={14} aria-hidden="true" /></Link>
+    </>
+  );
+}
 
 /* ---------- Projects ---------- */
 export function ProjectCard({ p, images, className = "", featured = false }: { p: Project; images: Images; className?: string; featured?: boolean }) {

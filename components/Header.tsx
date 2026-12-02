@@ -5,7 +5,7 @@ import ThemeToggle from "./ThemeToggle";
 import MobileMenu from "./MobileMenu";
 import Logo from "./Logo";
 
-const nav: [string, string][] = [["Work", "/#work"], ["Terminal", "/#terminal"], ["Experience", "/#experience"], ["Contact", "/#contact"]];
+const nav: [string, string][] = [["Work", "/work"], ["Terminal", "/#terminal"], ["Experience", "/experience"], ["Contact", "/#contact"]];
 
 export default function Header() {
   return (

@@ -1,8 +1,66 @@
+import type { Metadata } from "next";
 import { profile, experience, education, skillGroups, certifications } from "@/data/profile";
 import { projects } from "@/data/projects";
+import { getImages } from "@/lib/images";
 
 export const SITE = "https://adityanamansingh.com";
 export const SITE_DESC = "Full Stack & AI Engineer with 6+ years in Laravel, Node.js, Vue and Gemini. Case studies, an interactive terminal, and how to reach me.";
+
+/** Metadata for an inner page: title, description, canonical, Open Graph and Twitter in one place (the OG image comes from the route's opengraph-image file). */
+export function pageMeta({ title, description, path, type = "website", keywords }: { title: string; description: string; path: string; type?: "website" | "article" | "profile"; keywords?: string[] }): Metadata {
+  const full = `${title} · ${profile.name}`;
+  return {
+    title, description, keywords,
+    alternates: { canonical: path },
+    openGraph: { title: full, description, url: `${SITE}${path}`, type, siteName: profile.name, locale: "en_IN" },
+    twitter: { card: "summary_large_image", title: full, description },
+  };
+}
+
+const crumbs = (items: [string, string][]) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: [["Home", SITE] as [string, string], ...items].map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
+});
+const pageNode = (type: string, path: string, name: string, description: string, extra: object = {}) => ({
+  "@type": type, "@id": `${SITE}${path}#page`, url: `${SITE}${path}`, name, description, inLanguage: "en",
+  isPartOf: { "@id": `${SITE}/#website` }, about: { "@id": `${SITE}/#person` }, ...extra,
+});
+
+/** Home: a ProfilePage whose main entity is the Person. */
+export function homeJsonLd() {
+  return { "@context": "https://schema.org", "@graph": [pageNode("ProfilePage", "/", `${profile.name}, ${profile.role}`, SITE_DESC, { mainEntity: { "@id": `${SITE}/#person` }, dateModified: new Date().toISOString() })] };
+}
+
+/** /work: a CollectionPage listing every case study. */
+export function workJsonLd(description: string) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      pageNode("CollectionPage", "/work", `Work by ${profile.name}`, description, {
+        mainEntity: { "@type": "ItemList", numberOfItems: projects.length, itemListElement: projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/work/${p.slug}`, name: p.title })) },
+      }),
+      crumbs([["Work", `${SITE}/work`]]),
+    ],
+  };
+}
+
+/** /experience: a ProfilePage, with each job as an EmployeeRole on the Person (role, organisation, dates). */
+const MONTHS: Record<string, string> = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
+const isoMonth = (s: string) => { const m = s.trim().match(/^([A-Z][a-z]{2}) (\d{4})$/); return m ? `${m[2]}-${MONTHS[m[1]]}` : undefined; };
+export function experienceJsonLd(description: string) {
+  const roles = experience.map((e) => {
+    const [from, to] = e.period.split("–");
+    return { "@type": "EmployeeRole", roleName: e.role, startDate: isoMonth(from), endDate: to && isoMonth(to), worksFor: { "@type": "Organization", name: e.org.split(" · ")[0] } };
+  });
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      pageNode("ProfilePage", "/experience", `Experience of ${profile.name}`, description, { mainEntity: { "@id": `${SITE}/#person` } }),
+      { "@id": `${SITE}/#person`, worksFor: roles },
+      crumbs([["Experience", `${SITE}/experience`]]),
+    ],
+  };
+}
 
 /** schema.org Person + WebSite, built from the same data the page shows (so search engines and AI answers match what visitors read). */
 export function siteJsonLd() {
@@ -22,6 +80,9 @@ export function siteJsonLd() {
     alumniOf: education.slice(0, 2).map((e) => ({ "@type": "CollegeOrUniversity", name: e.org })),
     knowsAbout: skillGroups.slice(0, 5).flatMap((g) => g.items.slice(0, 6)),
     knowsLanguage: ["English", "Hindi"],
+    hasOccupation: { "@type": "Occupation", name: profile.role, occupationLocation: { "@type": "City", name: "Delhi NCR" }, skills: skillGroups.slice(0, 4).flatMap((g) => g.items.slice(0, 5)).join(", ") },
+    hasCredential: certifications.filter((c) => "top" in c && c.top).map((c) => ({ "@type": "EducationalOccupationalCredential", name: c.title, credentialCategory: "certificate", recognizedBy: { "@type": "Organization", name: c.org } })),
+    subjectOf: { "@type": "DigitalDocument", name: "Résumé", url: `${SITE}${profile.cv}`, encodingFormat: "application/pdf" },
   };
   const website = { "@type": "WebSite", "@id": `${SITE}/#website`, url: SITE, name: `${profile.name}, portfolio`, inLanguage: "en", publisher: { "@id": `${SITE}/#person` } };
   return { "@context": "https://schema.org", "@graph": [person, website] };
@@ -31,13 +92,14 @@ export function caseStudyJsonLd(slug: string) {
   const p = projects.find((x) => x.slug === slug);
   if (!p) return null;
   const url = `${SITE}/work/${p.slug}`;
+  const cover = getImages()[`project-${p.slug}`];
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "CreativeWork", "@id": `${url}#work`, name: p.title, headline: p.title, description: p.summary, url, creator: { "@id": `${SITE}/#person` }, about: p.kind, keywords: p.stack.join(", "), image: `${SITE}/opengraph-image` },
+      { "@type": "CreativeWork", "@id": `${url}#work`, name: p.title, headline: p.title, description: p.summary, url, creator: { "@id": `${SITE}/#person` }, about: p.kind, keywords: p.stack.join(", "), image: cover ? `${SITE}${cover.split("?")[0]}` : `${url}/opengraph-image`, isPartOf: { "@id": `${SITE}/work#page` }, ...(p.year !== "—" ? { temporalCoverage: p.year.replace(/\s*[–-]\s*/, "/").replace("now", "..").replace("Now", "..") } : {}) },
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: SITE },
-        { "@type": "ListItem", position: 2, name: "Work", item: `${SITE}/#work` },
+        { "@type": "ListItem", position: 2, name: "Work", item: `${SITE}/work` },
         { "@type": "ListItem", position: 3, name: p.title, item: url },
       ] },
     ],
@@ -50,10 +112,19 @@ export function llmsText(full: boolean) {
   L.push(`# ${profile.name}`, "", `> ${profile.name} is a ${profile.role} based in ${profile.location}, with 6+ years in Laravel, Node.js, Vue and Gemini. This site has his case studies, experience, skills and contact details.`, "");
   L.push("## Contact", `- Email: ${profile.email}`, ...profile.socials.map((s) => `- ${s.label}: ${s.href}`), `- Résumé (PDF): ${SITE}${profile.cv}`, "");
   L.push("## About", ...profile.about.map((a) => a), "");
+  L.push("## Pages", `- [Home](${SITE}): profile, highlights, skills, recommendations, contact`, `- [Work](${SITE}/work): all case studies`, `- [Experience](${SITE}/experience): every role in detail`, "");
   L.push("## Experience", ...experience.map((e) => `- ${e.role}, ${e.org.split(" · ")[0]} (${e.period})`), "");
   L.push("## Education", ...education.slice(0, 2).map((e) => `- ${e.title}, ${e.org} (${e.period})`), "");
   L.push("## Work", ...projects.map((p) => `- [${p.title}](${SITE}/work/${p.slug}): ${p.summary}`), "");
   if (full) {
+    L.push("## Experience in detail", "");
+    for (const e of experience) {
+      L.push(`### ${e.role}, ${e.org} (${e.period})`);
+      const groups = "groups" in e && e.groups ? e.groups : [{ title: "", points: e.points ?? [] }];
+      for (const g of groups) { if (g.title) L.push(`${g.title}:`); for (const pt of g.points) L.push(`- ${pt}`); }
+      if ("stack" in e && e.stack) L.push(`Stack: ${e.stack.join(", ")}`);
+      L.push("");
+    }
     L.push("## Case studies in detail", "");
     for (const p of projects) {
       L.push(`### ${p.title} (${p.kind}${p.year && p.year !== "—" ? ", " + p.year : ""})`, p.summary);

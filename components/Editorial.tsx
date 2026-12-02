@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { animate, useInView, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
 import { profile, metrics } from "@/data/profile";
 import { projects, type Project } from "@/data/projects";
 import type { Images } from "./tiles";
@@ -44,7 +44,7 @@ export function CountUp({ value, className = "" }: { value: string; className?: 
 }
 
 /* ---------- Hero ---------- */
-export function EditorialHero({ images, onWork }: { images: Images; onWork: () => void }) {
+export function EditorialHero({ images }: { images: Images }) {
   const src = images.portrait ?? "/photo.jpg";
   return (
     <section id="top" aria-labelledby="hero-title" className="grid scroll-mt-24 items-stretch gap-8 pb-6 pt-4 lg:grid-cols-12 lg:gap-10 lg:pb-10 lg:pt-8">
@@ -60,7 +60,7 @@ export function EditorialHero({ images, onWork }: { images: Images; onWork: () =
           I&apos;m {profile.name.split(" ")[0]}, a Senior Software Engineer at Mono Solutions. Six years across Laravel, Node.js, Vue and Gemini, from design systems and billing to RAG chatbots.
         </p>
         <div className="mb-10 mt-8 flex flex-wrap gap-3">
-          <button type="button" onClick={onWork} className="btn-primary">See my work <ArrowDown size={16} aria-hidden="true" /></button>
+          <Link href="/work" className="btn-primary">See my work <ArrowRight size={16} aria-hidden="true" /></Link>
           <a href={profile.cv} download className="btn-ghost"><Download size={16} aria-hidden="true" /> Résumé</a>
         </div>
         <dl className="mt-auto grid grid-cols-3 gap-4 border-t border-line pt-6">
@@ -80,7 +80,8 @@ export function EditorialHero({ images, onWork }: { images: Images; onWork: () =
 }
 
 /* ---------- Work ---------- */
-const FEATURED = ["mono-solutions", "admitquest", "collegesearch"];
+// The home page shows these four as large rows; /work lists every project the same way.
+const FEATURED = ["mono-solutions", "admitquest", "collegesearch", "ikio-technologies"];
 
 function Cover({ p, images, sizes, className = "" }: { p: Project; images: Images; sizes: string; className?: string }) {
   const cover = images[`project-${p.slug}`];
@@ -93,59 +94,54 @@ function Cover({ p, images, sizes, className = "" }: { p: Project; images: Image
   );
 }
 
-export function EditorialWork({ images }: { images: Images }) {
-  const featured = FEATURED.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
-  const rest = projects.filter((p) => !FEATURED.includes(p.slug));
+export function WorkRows({ list, images, level = 3 }: { list: Project[]; images: Images; level?: 2 | 3 }) {
+  const H = level === 2 ? "h2" : "h3";
   return (
-    <section id="work" aria-labelledby="things-built" className="col-span-full scroll-mt-24">
-      <ol>
-        {featured.map((p, i) => (
-          <li key={p.slug} className="group grid items-center gap-6 border-b border-line py-10 first:pt-4 sm:py-14 lg:grid-cols-12 lg:gap-14">
-            <Link href={`/work/${p.slug}`} tabIndex={-1} aria-hidden="true" className={`block lg:col-span-7 ${i % 2 ? "lg:order-2" : ""}`}>
-              <Cover p={p} images={images} sizes="(min-width: 1024px) 58vw, 100vw" className="aspect-[16/10] rounded-[1.75rem] border border-line" />
-            </Link>
-            <div className="lg:col-span-5">
-              <p className="mono-label flex flex-wrap gap-x-3"><span className="text-accent">{String(i + 1).padStart(2, "0")}</span><span>{p.kind}</span>{p.year !== "—" && <span>{p.year}</span>}</p>
-              <h3 className="mt-3 text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-[1.05] tracking-tight">
-                <Link href={`/work/${p.slug}`} className="underline-offset-[6px] decoration-2 hover:underline hover:decoration-accent">{p.title}</Link>
-              </h3>
-              <p className="mt-4 text-lg leading-relaxed text-muted">{p.summary}</p>
-              {p.results.length > 0 && (
-                <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5">
-                  {p.results.slice(0, 4).map((r) => (
-                    <div key={r.value} className="flex flex-col-reverse justify-end">
-                      <dt className="text-sm leading-snug text-muted first-letter:uppercase">{r.label}</dt>
-                      <dd className="text-2xl font-semibold tracking-tight tabular-nums">{r.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+    <ol className="space-y-4 sm:space-y-5">
+      {list.map((p, i) => (
+        <li key={p.slug} className="group exp-card exp-card--lead grid items-center gap-6 lg:grid-cols-12 lg:gap-14">
+          <span aria-hidden="true" className={`exp-card-num ${i % 2 ? "exp-card-num--left" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
+          <Link href={`/work/${p.slug}`} tabIndex={-1} aria-hidden="true" className={`relative block lg:col-span-7 ${i % 2 ? "lg:order-2" : ""}`}>
+            <Cover p={p} images={images} sizes="(min-width: 1024px) 58vw, 100vw" className="aspect-[16/10] rounded-[1.75rem] border border-line" />
+          </Link>
+          <div className="relative lg:col-span-5">
+            <p className="mono-label flex flex-wrap gap-x-3"><span className="text-accent">{String(i + 1).padStart(2, "0")}</span><span>{p.kind}</span>{p.year !== "—" && <span>{p.year}</span>}</p>
+            <H className="mt-3 text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-[1.05] tracking-tight">
+              <Link href={`/work/${p.slug}`} className="underline-offset-[6px] decoration-2 hover:underline hover:decoration-accent">{p.title}</Link>
+            </H>
+            <p className="mt-4 text-lg leading-relaxed text-muted">{p.summary}</p>
+            {p.results.length > 0 && (
+              <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5">
+                {p.results.slice(0, 4).map((r) => (
+                  <div key={r.value} className="flex flex-col-reverse justify-end">
+                    <dt className="text-sm leading-snug text-muted first-letter:uppercase">{r.label}</dt>
+                    <dd className="text-2xl font-semibold tracking-tight tabular-nums">{r.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {p.stack.length > 0 && (
               <ul aria-label="Stack" className="mt-6 flex flex-wrap gap-1.5">
                 {p.stack.slice(0, 6).map((s) => <li key={s} className="rounded-full border border-line2 px-2.5 py-1 font-mono text-[11px] text-muted">{s}</li>)}
               </ul>
-              <Link href={`/work/${p.slug}`} className="btn-ghost mt-7">Read the case study<span className="sr-only">: {p.title}</span> <ArrowUpRight size={16} aria-hidden="true" /></Link>
-            </div>
-          </li>
-        ))}
-      </ol>
+            )}
+            <Link href={`/work/${p.slug}`} className="btn-ghost mt-7">Read the case study<span className="sr-only">: {p.title}</span> <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
-      {rest.length > 0 && (
-        <div className="mt-12">
-          <h3 className="mono-label">More work</h3>
-          <ul className="mt-4 border-t border-line">
-            {rest.map((p) => (
-              <li key={p.slug} className="border-b border-line">
-                <Link href={`/work/${p.slug}`} className="group flex items-center gap-4 rounded-xl px-2 py-4 transition hover:bg-tile sm:gap-6">
-                  <Cover p={p} images={images} sizes="160px" className="aspect-[16/10] w-24 shrink-0 rounded-lg border border-line sm:w-36" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-lg font-semibold tracking-tight sm:text-xl">{p.title}</span>
-                    <span className="mt-0.5 block text-sm text-muted">{p.kind}{p.year !== "—" ? ` · ${p.year}` : ""}</span>
-                  </span>
-                  <ArrowUpRight size={20} aria-hidden="true" className="shrink-0 text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+export function EditorialWork({ images }: { images: Images }) {
+  const featured = FEATURED.map((s) => projects.find((p) => p.slug === s)).filter((p): p is Project => !!p);
+  const more = projects.length - featured.length;
+  return (
+    <section id="work" aria-labelledby="things-built" className="col-span-full scroll-mt-24">
+      <WorkRows list={featured} images={images} />
+      {more > 0 && (
+        <div className="mt-10 flex justify-center">
+          <Link href="/work" className="btn-primary">Explore more work <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
       )}
     </section>

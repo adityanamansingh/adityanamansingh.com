@@ -111,3 +111,17 @@ a, button { -webkit-tap-highlight-color: transparent; }
 /* Large faint name under the footer, cut by the page bottom. Decorative. */
 .footer-wordmark { margin: 2.5rem 0 -0.16em; overflow: hidden; text-align: center; white-space: nowrap; font-weight: 600; letter-spacing: -0.045em; line-height: 1;
   font-size: clamp(2.5rem, 9.2vw, 9.5rem); color: var(--line); user-select: none; }
+
+/* Story cards: experience roles (app/experience/page.tsx) and work rows (WorkRows in Editorial.tsx). Tile surface, a brand tint on lead cards, a large faint number behind.
+   overflow: clip (not hidden) so sticky children still stick to the page. */
+.exp-card { position: relative; overflow: hidden; overflow: clip; border-radius: 1.5rem; border: 1px solid var(--line); background: var(--tile); padding: 1.5rem 1.25rem; }
+.exp-card--lead { background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--brand) 16%, var(--tile)), var(--tile) 55%); }
+.exp-card--lead::before { content: ""; position: absolute; left: 0; top: 1.75rem; bottom: 1.75rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--brand); }
+.exp-card-num { position: absolute; right: 1.25rem; z-index: 0; bottom: -0.18em; font-weight: 600; letter-spacing: -0.05em; line-height: 1; font-size: clamp(6rem, 14vw, 12rem); color: var(--line); pointer-events: none; user-select: none; }
+.exp-card-num--left { right: auto; left: 1.25rem; }
+@media (max-width: 1023px) { .exp-card-num--left { left: auto; right: 1.25rem; } }
+@media (min-width: 640px) { .exp-card { border-radius: 1.75rem; padding: 2.5rem; } }
+@media (forced-colors: active) { .exp-card--lead::before { background: CanvasText; } }
+/* Buttons and chips sit on a solid surface so the faint number never shows through them. */
+.exp-card .btn-ghost, .exp-card ul[aria-label="Stack"] > li { background: var(--tile); }
+.exp-card .btn-ghost:hover { background: color-mix(in srgb, var(--brand) 8%, var(--tile)); }

@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import Header from "@/components/Header";
 import SiteFooter from "@/components/SiteFooter";
 
-export const metadata = { title: "Page not found", robots: { index: false } };
+export const metadata = { title: "Page not found", alternates: { canonical: null }, robots: { index: false, follow: true } };
 
 export default function NotFound() {
   return (
@@ -16,7 +16,7 @@ export default function NotFound() {
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">The link may be old or mistyped.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/" className="btn-primary"><ArrowLeft size={16} aria-hidden="true" /> Back home</Link>
-          <Link href="/#work" className="btn-ghost">See my work</Link>
+          <Link href="/work" className="btn-ghost">See my work</Link>
         </div>
       </main>
       <SiteFooter />

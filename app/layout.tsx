@@ -30,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark"}catch(e){}` }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd()) }} />
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="Summary for AI assistants" />
       </head>
       <body className={`${geist.variable} ${geistMono.variable} ${instrument.variable} antialiased`}><Backdrop />{children}<Analytics /></body>
     </html>

@@ -24,11 +24,10 @@ export default function Bento({ images }: { images: Images }) {
   const [open, setOpen] = useState<PanelId | null>(null);
   const [intent, setIntent] = useState<string | undefined>();
   const openPanel = (id: PanelId, i?: string) => { setIntent(i); setOpen(id); track("panel_open", { panel: id, intent: i }); };
-  const toWork = () => document.getElementById("work")?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
     <LazyMotion features={domAnimation}><MotionConfig reducedMotion="user">
       <main id="main" tabIndex={-1} className="safe-x mx-auto max-w-7xl pt-6 outline-none">
-        <EditorialHero images={images} onWork={toWork} />
+        <EditorialHero images={images} />
         <div className="grid grid-cols-1 gap-4 md:grid-flow-dense md:grid-cols-2 lg:auto-rows-[minmax(7.25rem,auto)] lg:grid-flow-row lg:grid-cols-12">
           <ImpactStrip />
 

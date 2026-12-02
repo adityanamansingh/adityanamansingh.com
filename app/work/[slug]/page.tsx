@@ -8,7 +8,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { CountUp } from "@/components/Editorial";
 import { projects } from "@/data/projects";
 import { getImages } from "@/lib/images";
-import { SITE, caseStudyJsonLd } from "@/lib/seo";
+import { caseStudyJsonLd, pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,12 +17,7 @@ export function generateStaticParams() { return projects.map((p) => ({ slug: p.s
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = projects.find((x) => x.slug === slug);
-  return p ? {
-    title: p.title, description: p.summary, keywords: p.stack,
-    alternates: { canonical: `/work/${p.slug}` },
-    openGraph: { title: `${p.title} · Aditya Naman Singh`, description: p.summary, url: `${SITE}/work/${p.slug}`, type: "article", siteName: "Aditya Naman Singh" },
-    twitter: { card: "summary_large_image", title: p.title, description: p.summary },
-  } : {};
+  return p ? pageMeta({ title: p.title, description: p.summary, path: `/work/${p.slug}`, type: "article", keywords: [p.title, p.kind, ...p.stack] }) : {};
 }
 
 export default async function CaseStudy({ params }: Props) {
@@ -43,7 +38,7 @@ export default async function CaseStudy({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(caseStudyJsonLd(p.slug)) }} />
       <Header />
       <main id="main" tabIndex={-1} className="safe-x mx-auto max-w-7xl pb-10 pt-8 outline-none">
-        <Link href="/#work" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-fg"><ArrowLeft size={16} aria-hidden="true" /> Back to all work</Link>
+        <Link href="/work" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-fg"><ArrowLeft size={16} aria-hidden="true" /> Back to all work</Link>
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
         <article className="min-w-0">
           <header className="mt-4">
