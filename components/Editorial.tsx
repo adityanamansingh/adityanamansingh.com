@@ -74,7 +74,7 @@ export function EditorialHero({ images }: { images: Images }) {
         </dl>
       </div>
       <div className="relative min-h-[26rem] overflow-hidden rounded-[2rem] border border-line sm:min-h-[34rem] lg:col-span-4 lg:min-h-0">
-        <Image src={src} alt={`Portrait of ${profile.name}`} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover object-[50%_30%]" />
+        <Image src={src} alt={`Portrait of ${profile.name}`} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover object-[64%_30%]" />
       </div>
     </section>
   );
