@@ -126,6 +126,7 @@ Production build passes; all routes 200 (404 for unknown `/work/slug`); Lighthou
 - Goal: freelance leads from search, while the home page stays a pure portfolio (no services button on home; only a small "Freelance services" link in `SiteFooter` so crawlers find it).
 - `/services` (hub) + `/services/<slug>` for `website-development`, `admin-panel-development`, `website-speed-seo`, `ai-chatbot-development`. Data in `data/services.ts` (copy, stack, `proof` = project slugs shown with `WorkRows`). No prices on purpose (owner chose "Get a quote"); target India + international.
 - Contact: `components/ServiceContact.tsx` = WhatsApp `+91 76174 77477` (`whatsapp` in `data/services.ts`, prefilled message) + the site's `ContactForm` (now exported from `Panel.tsx`) with `freelance` intent pre-selected.
+- FAQ: `faqs` in `data/services.ts`, rendered visibly by `components/ServiceFaq.tsx` (native `<details>`) on every services page + `FAQPage` JSON-LD. Owner-confirmed answers: 1–2 weeks for most sites (complex takes longer), 30 days free support then AMC or per task, mostly milestone payments in INR or USD, will work on sites others built. Google Business Profile postponed (needs a verifiable location).
 - SEO: `servicesJsonLd`/`serviceJsonLd` in `lib/seo.ts` (ProfessionalService + OfferCatalog + Service + breadcrumbs), sitemap entries, OG cards, services listed in `llms.txt`.
 
 ## Search Console cleanup (2026-12-05)

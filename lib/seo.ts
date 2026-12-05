@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { profile, experience, education, skillGroups, certifications } from "@/data/profile";
 import { projects } from "@/data/projects";
-import { services, whatsapp, type Service } from "@/data/services";
+import { services, whatsapp, faqs, type Service } from "@/data/services";
 import { getImages } from "@/lib/images";
 
 export const SITE = "https://adityanamansingh.com";
@@ -155,17 +155,20 @@ const serviceNode = (x: Service) => ({
   "@type": "Service", "@id": `${SITE}/services/${x.slug}#service`, name: x.title, serviceType: x.name, description: x.description, url: `${SITE}/services/${x.slug}`,
   provider: { "@id": `${SITE}/services#business` }, areaServed: ["India", "Worldwide"],
 });
+const faqNode = (path: string) => ({
+  "@type": "FAQPage", "@id": `${SITE}${path}#faq`, mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+});
 export function servicesJsonLd(description: string) {
   return { "@context": "https://schema.org", "@graph": [
     pageNode("CollectionPage", "/services", `Freelance services by ${profile.name}`, description, { mainEntity: { "@id": `${SITE}/services#business` } }),
-    provider(), ...services.map(serviceNode),
+    provider(), ...services.map(serviceNode), faqNode("/services"),
     crumbs([["Services", `${SITE}/services`]]),
   ] };
 }
 export function serviceJsonLd(x: Service) {
   return { "@context": "https://schema.org", "@graph": [
     pageNode("WebPage", `/services/${x.slug}`, x.title, x.description, { mainEntity: { "@id": `${SITE}/services/${x.slug}#service` } }),
-    provider(), serviceNode(x),
+    provider(), serviceNode(x), faqNode(`/services/${x.slug}`),
     crumbs([["Services", `${SITE}/services`], [x.name, `${SITE}/services/${x.slug}`]]),
   ] };
 }

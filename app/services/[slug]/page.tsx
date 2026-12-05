@@ -5,6 +5,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import Header from "@/components/Header";
 import SiteFooter from "@/components/SiteFooter";
 import ServiceContact from "@/components/ServiceContact";
+import ServiceFaq from "@/components/ServiceFaq";
 import { WorkRows } from "@/components/Editorial";
 import { services, serviceBySlug } from "@/data/services";
 import { projects } from "@/data/projects";
@@ -53,6 +54,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             <div className="mt-6"><WorkRows list={proof} images={getImages()} level={3} /></div>
           </section>
         )}
+        <ServiceFaq />
         <ServiceContact topic={x.name} />
         <nav aria-label="Other services" className="mt-12">
           <h2 className="mono-label">Other services</h2>

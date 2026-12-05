@@ -61,4 +61,16 @@ export const services: Service[] = [
   },
 ];
 
+// Visible on every services page and marked up as FAQPage. Only facts the owner has confirmed (timeline, support and payment answers are his, 2026-12-05). No prices.
+export const faqs: { q: string; a: string }[] = [
+  { q: "How much does a project cost?", a: "It depends on the pages, features and integrations you need. After a short call you get a fixed quote before any work starts." },
+  { q: "Do you work with clients outside India?", a: "Yes. I work remotely with clients in India and abroad, including companies in the United States (Heighten Recruiting, Mothers Foundation, IKIO LED Lighting)." },
+  { q: "Can you work on my existing website?", a: "Yes, even if someone else built it. I can fix, speed up or extend an existing Laravel or PHP site, or move an old Core PHP site to Laravel, as I did for CollegeSearch.in." },
+  { q: "How long does it take?", a: "Most websites take 1 to 2 weeks. Larger or more complex projects take longer; you get a timeline with the quote." },
+  { q: "Do you provide support after launch?", a: "Yes. Every project includes 30 days of free support after launch. After that, you can choose an annual maintenance contract (AMC) or pay per task." },
+  { q: "How do payments work?", a: "Usually in milestones, so you pay as the work is delivered. I accept payments in INR and USD." },
+  { q: "Which technologies do you use?", a: "Mostly Laravel and PHP, Node.js, Vue 3 and Next.js, with MySQL or PostgreSQL. For AI work: Gemini, Vertex AI and RAG." },
+  { q: "How do I start?", a: "Send a message on WhatsApp or through the form below with what you need. I'll get back with questions, a plan and a quote." },
+];
+
 export const serviceBySlug = (slug: string) => services.find((s) => s.slug === slug);

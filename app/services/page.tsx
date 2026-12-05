@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Header from "@/components/Header";
 import SiteFooter from "@/components/SiteFooter";
 import ServiceContact from "@/components/ServiceContact";
+import ServiceFaq from "@/components/ServiceFaq";
 import { services } from "@/data/services";
 import { metrics } from "@/data/profile";
 import { pageMeta, servicesJsonLd } from "@/lib/seo";
@@ -37,6 +38,7 @@ export default function ServicesPage() {
             </li>
           ))}
         </ul>
+        <ServiceFaq />
         <ServiceContact />
       </main>
       <SiteFooter />
