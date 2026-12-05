@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { profile, experience, education, skillGroups, certifications } from "@/data/profile";
 import { projects } from "@/data/projects";
+import { services, whatsapp, type Service } from "@/data/services";
 import { getImages } from "@/lib/images";
 
 export const SITE = "https://adityanamansingh.com";
@@ -115,6 +116,7 @@ export function llmsText(full: boolean) {
   L.push("## Pages", `- [Home](${SITE}): profile, highlights, skills, recommendations, contact`, `- [Work](${SITE}/work): all case studies`, `- [Experience](${SITE}/experience): every role in detail`, "");
   L.push("## Experience", ...experience.map((e) => `- ${e.role}, ${e.org.split(" · ")[0]} (${e.period})`), "");
   L.push("## Education", ...education.slice(0, 2).map((e) => `- ${e.title}, ${e.org} (${e.period})`), "");
+  L.push("## Freelance services", `Hire me: ${SITE}/services (WhatsApp +${whatsapp.number}, ${profile.email})`, ...services.map((x) => `- [${x.title}](${SITE}/services/${x.slug}): ${x.intro}`), "");
   L.push("## Work", ...projects.map((p) => `- [${p.title}](${SITE}/work/${p.slug}): ${p.summary}`), "");
   if (full) {
     L.push("## Experience in detail", "");
@@ -138,4 +140,32 @@ export function llmsText(full: boolean) {
   }
   L.push("## Optional", `- [Full details for AI assistants](${SITE}/llms-full.txt)`, `- [Sitemap](${SITE}/sitemap.xml)`, "");
   return L.join("\n");
+}
+
+/** Freelance offer: one ProfessionalService (the person as provider) with an OfferCatalog of every service. */
+const provider = () => ({
+  "@type": "ProfessionalService", "@id": `${SITE}/services#business`, name: `${profile.name}, freelance web & AI developer`, url: `${SITE}/services`,
+  image: `${SITE}/images/portrait.jpg`, telephone: `+${whatsapp.number}`, email: `mailto:${profile.email}`,
+  founder: { "@id": `${SITE}/#person` }, priceRange: "On request",
+  address: { "@type": "PostalAddress", addressLocality: "Delhi NCR", addressCountry: "IN" },
+  areaServed: [{ "@type": "Country", name: "India" }, { "@type": "Place", name: "Worldwide (remote)" }],
+  hasOfferCatalog: { "@type": "OfferCatalog", name: "Services", itemListElement: services.map((x) => ({ "@type": "Offer", itemOffered: { "@id": `${SITE}/services/${x.slug}#service` } })) },
+});
+const serviceNode = (x: Service) => ({
+  "@type": "Service", "@id": `${SITE}/services/${x.slug}#service`, name: x.title, serviceType: x.name, description: x.description, url: `${SITE}/services/${x.slug}`,
+  provider: { "@id": `${SITE}/services#business` }, areaServed: ["India", "Worldwide"],
+});
+export function servicesJsonLd(description: string) {
+  return { "@context": "https://schema.org", "@graph": [
+    pageNode("CollectionPage", "/services", `Freelance services by ${profile.name}`, description, { mainEntity: { "@id": `${SITE}/services#business` } }),
+    provider(), ...services.map(serviceNode),
+    crumbs([["Services", `${SITE}/services`]]),
+  ] };
+}
+export function serviceJsonLd(x: Service) {
+  return { "@context": "https://schema.org", "@graph": [
+    pageNode("WebPage", `/services/${x.slug}`, x.title, x.description, { mainEntity: { "@id": `${SITE}/services/${x.slug}#service` } }),
+    provider(), serviceNode(x),
+    crumbs([["Services", `${SITE}/services`], [x.name, `${SITE}/services/${x.slug}`]]),
+  ] };
 }

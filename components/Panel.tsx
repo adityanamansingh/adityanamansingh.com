@@ -16,7 +16,7 @@ const SITEKEY = process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY;
 type TurnstileApi = { render: (el: HTMLElement, o: Record<string, unknown>) => string; reset: (id?: string) => void; remove: (id: string) => void };
 const ts = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
 
-function ContactForm({ initialIntent }: { initialIntent?: string }) {
+export function ContactForm({ initialIntent }: { initialIntent?: string }) {
   const [state, setState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [intent, setIntent] = useState(initialIntent ?? "");
   const [msg, setMsg] = useState(() => intents.find((i) => i.key === initialIntent)?.text ?? "");
