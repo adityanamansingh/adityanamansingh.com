@@ -9,7 +9,8 @@
     "preview": "npm run build && npx wrangler pages dev out --port 3006",
     "deploy": "npm run build && npx wrangler pages deploy out --project-name=adityanamansingh-com",
     "sync:linkedin": "node scripts/sync-linkedin.mjs",
-    "sync:github": "node scripts/sync-github.mjs"
+    "sync:github": "node scripts/sync-github.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "framer-motion": "^14.0.0",

@@ -1,11 +1,11 @@
 # adityanamansingh.com
 
-Personal portfolio site of Aditya Naman Singh: Next.js 16 "Bento + Terminal" site (formerly ``), statically exported and hosted on Cloudflare Pages.
+Personal portfolio site of Aditya Naman Singh: Next.js 16 "Bento + Terminal" site (formerly `v5/`), statically exported and hosted on Cloudflare Pages.
 
 ## Branches
 
-- `main`: this Next.js site at the repo root (moved up from `` on 2026-10-13).
-- `old`: snapshot before that move: the old static site (`index.html`, `css/`, `js/`, `images/`, `fonts/`, `india_states.geojson`, `aditya-naman-singh-cv.pdf`), the unrelated Layali PHP scripts (`service/layali-contact.php`, `service/layali-leads.php`, hardcoded DB credentials and admin login: don't copy or echo them) and ``. Use it only to look up old things; don't build on it.
+- `main`: this Next.js site at the repo root (moved up from `v5/` on 2026-10-13).
+- `old`: snapshot before that move: the old static site (`index.html`, `css/`, `js/`, `images/`, `fonts/`, `india_states.geojson`, `aditya-naman-singh-cv.pdf`), the unrelated Layali PHP scripts (`service/layali-contact.php`, `service/layali-leads.php`, hardcoded DB credentials and admin login: don't copy or echo them) and `v5/`. Use it only to look up old things; don't build on it.
 
 ## Git
 
@@ -57,7 +57,7 @@ Files: `components/tiles.tsx` (HeroTile, PortraitTile, GitHubTile/Heatmap, NowTi
 - `data/projects.ts`: case studies `mono-solutions`, `admitquest`, `collegesearch`, `ikio-technologies`, `rlux`, `dhoa`, `ikio-led-lighting`, `rowdy-meals` (Layali was removed on request) + `now` list. AdmitQuest/CollegeSearch stories use the owner's exact bullet wording. `stub: true` shows a "write-up coming" note. Layali/Rowdy Meals details still to be supplied.
 - `data/github.json`: merged heatmap from public contribution calendars of `adityanamansingh` + `adityanamansingh-mono` via `node scripts/sync-github.mjs` (no token). Private repo commit messages never shown.
 - Contact form: see "SEO, AEO, analytics, form" below (Turnstile + Pages Function + Web3Forms).
-- Metadata: `app/icon.svg`, `app/opengraph-image.tsx`, `public/aditya-naman-singh-cv.pdf`.
+- Metadata: `app/icon.svg`, `app/opengraph-image.tsx`. The old `/aditya-naman-singh-cv.pdf` URL 301s to the new resume (see "Search Console cleanup").
 
 ### Terminal (`components/Terminal.tsx`)
 Dark island (`data-theme="dark"` on its root, intentional in both themes). Commands: `help`, `whoami`, `about`, `experience` (plain list; `log` still works as an alias), `projects`/`work`, `open <n|name>`, `skills [filter]` (e.g. `skills cloud`), `certs [filter]` (all 27), `github`, `now`, `contact`, `cv`, `ask ...`, `clear`, `sudo`, `ls`. Anything unknown is treated as a question for `/api/ask`. Starts with welcome + `help` output and command chips. `/` or Ctrl/Cmd+K focuses the input.
@@ -81,7 +81,7 @@ Dark island (`data-theme="dark"` on its root, intentional in both themes). Comma
 - Visual background: `Backdrop.tsx` + `.backdrop*` in `globals.css` (blueprint grid + pointer glow, decorative, off for reduced motion/touch/forced-colors). `body` must not have its own background or it hides the backdrop. Header is `bg-bg/95` because a translucent header failed contrast against the grid.
 
 ### Resume PDFs
-`public/aditya-naman-singh-resume.pdf` (accent `#a03318` on name/headings, linked from the site) and `aditya-naman-singh-resume-ats.pdf` (all black, for job portals) are generated from `resume/resume.html` (replace `ACCENT` with a hex, then `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --print-to-pdf=out.pdf file:///.../resume.html`). Content = the owner's CV text + the Mono flagship revamp + Keycloak/Argo CD/Vue 3/PostgreSQL/Redis skills. The original `aditya-naman-singh-cv.pdf` is on the `old` branch. Update `resume.html` when the CV changes.
+`public/aditya-naman-singh-resume.pdf` (accent `#a03318` on name/headings, linked from the site) and `aditya-naman-singh-resume-ats.pdf` (all black, for job portals) are generated from `resume/resume.html` (replace `ACCENT` with a hex, then `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --print-to-pdf=out.pdf file:///.../resume.html`). Content = the owner's CV text + the Mono flagship revamp + Keycloak/Argo CD/Vue 3/PostgreSQL/Redis skills. The original `aditya-naman-singh-cv.pdf` is kept (not served) in `resume/` and on the `old` branch. Tailored variants live next to `resume.html`: `resume-doordash.html`, `resume-fullstack.html`, `resume-vanguard.html` (+ their PDFs). Update `resume.html` when the CV changes.
 
 - Collapsed by default on every screen (owner asked for tighter tiles): Experience shows Mono + Sunstone and a "Show N earlier roles" toggle; Certifications shows the first 4 of the 9 flagged `top: true` in `data/profile.ts` (5 Google/Hack2skill GenAI badges, Goldman Sachs job simulation, Angular, MEAN, Applied ML) in that order, with "Show all 27" opening the filterable dialog. All three tiles have the expand (maximize) button: Experience dialog = full log, Skills dialog = all 106 skills, Certifications dialog = all 27 + filter. Skills is 7 columns, Experience 5. The terminal tile has a fixed height (`relative` wrapper + `absolute inset-0`) so output scrolls inside it and never grows the page. `.tap` lives in `@layer components` so `sm:hidden`/`md:hidden` can override it (it didn't when unlayered).
 - Logo: monogram "A" with a terminal-cursor crossbar (brand tile, white A, amber cursor that blinks, static for reduced motion). Component `components/Logo.tsx` (used in the header), static copy in `app/icon.svg` (favicon) and inline in `app/opengraph-image.tsx`. Replaces the old 2x2 grid mark.
@@ -122,6 +122,15 @@ Production build passes; all routes 200 (404 for unknown `/work/slug`); Lighthou
 - Contact form pipeline (current): `ContactForm` in `components/Panel.tsx` renders a Cloudflare Turnstile widget (site key `NEXT_PUBLIC_TURNSTILE_SITEKEY` in the committed `.env.production`, action `contact`, send button disabled until a token exists, widget reset after each send) and POSTs JSON to `/api/contact`, a Cloudflare Pages Function in `functions/api/contact.ts`. The Function verifies the token with Cloudflare (success + action `contact` + hostname allowlist), validates fields, honeypot (`botcheck`), then forwards to Web3Forms (which emails it) with location/ip/network/timezone taken from `request.cf` (replaced the earlier `ipwho.is` lookup). Without a site key the form falls back to `mailto:`.
 - Secrets: `TURNSTILE_SECRET` is a Pages secret (dashboard Variables and secrets, or `npx wrangler pages secret put TURNSTILE_SECRET --project-name adityanamansingh-com`); never commit it. `WEB3FORMS_KEY` is also a Pages secret. Do NOT also put either name in `wrangler.jsonc` `vars`: a name defined in both places fails the deploy ("Binding name already in use"). Local test: `npx wrangler pages dev out --port 3007 --binding TURNSTILE_SECRET=1x0000000000000000000000000000000AA --binding WEB3FORMS_KEY=dummy --binding TURNSTILE_HOSTNAMES=example.com` (Cloudflare's dummy secret passes siteverify but returns no `action`, so the Function rejects dummy tokens by design; verified 400/403/honeypot paths). `functions/` is excluded from the Next tsconfig. The site is no longer fully static: Pages Functions are free (100k requests/day).
 
+## Search Console cleanup (2026-12-05)
+- GSC export (Performance, 3 and 12 months) showed the OLD host was hacked: Google had indexed spam pages `/list/<number>/`, `/omniformity/...`, `/shops/...` and `/?e=...` with junk queries (phone cases, garage doors, jewellery) and "Product snippets". Most impressions (US etc.) were spam; real brand queries ("aditya naman singh") sit around position 6–22. The old CV PDF had the most real impressions (2,360).
+- On Cloudflare Pages those URLs already 404'd. Now `functions/list/[[path]].ts`, `functions/omniformity/[[path]].ts`, `functions/shops/[[path]].ts` return **410 Gone** + `X-Robots-Tag: noindex` so Google drops them faster. `/?e=...` is just the homepage (canonical handles it).
+- `public/_redirects`: `/aditya-naman-singh-cv.pdf` 301 → `/aditya-naman-singh-resume.pdf`. The static PDF had to leave `public/` (moved to `resume/`) or it would shadow the redirect.
+- Verified with `wrangler pages dev` on `public/` + Functions (410s, 301, home 200); a full Next build was not run locally (no root `node_modules`).
+- SEO/AEO round 2 (2026-12-05): homepage title "Aditya Naman Singh — Senior Full Stack & AI Engineer", `SITE_DESC` rewritten for recruiter searches (Senior Software Engineer, Delhi NCR, Laravel/Node.js/Vue 3/Gemini, 6+ years), hire-intent keywords, Person `alternateName` + "Naman Singh" (people search "naman singh"). IndexNow: key file `public/32c75c1a4572455b661e6adbd8264775.txt` + `npm run indexnow` (`scripts/indexnow.mjs`, posts every sitemap URL to api.indexnow.org) — run it after a deploy is live; feeds Bing, which ChatGPT search/Copilot use.
+- Bigger levers still with the owner: link adityanamansingh.com from LinkedIn (contact + Featured), GitHub profile/README, Instagram bio; Bing Webmaster Tools (import from GSC); fill client case studies (IKIO, RLUX, DHOA, IKIO LED); a `/writing` section of short posts from real work (CollegeSearch 9s → 0.6s, Keycloak + Laravel, crons, Vue 3 + Storybook + Chromatic), cross-posted with canonical to this site.
+- Owner to do in GSC: Removals request for prefix `https://adityanamansingh.com/list/`, resubmit `sitemap.xml`. Recheck the report in a few weeks.
+
 ## History of this redesign effort (what was done, in order)
 1. Reviewed the old static site, wrote this CLAUDE.md, confirmed GitHub remote.
 2. v2: Next.js rebuild with three.js scene, content pulled from the CV PDF and LinkedIn (experience, projects, certs, skills, testimonials, education incl. M.Tech). Numbered nav removed.
@@ -145,9 +154,11 @@ Production build passes; all routes 200 (404 for unknown `/work/slug`); Lighthou
 - Next.js `app/api/*` directories must exist before writing route files.
 - Edits fail on non-breaking spaces: copy the exact line from the file.
 - Hero rows clip with fixed row heights; use `minmax(..., auto)`.
+- The owner sometimes runs `git clean -fd`: it wipes new untracked files (it removed the 410 Functions once). Tell him what is untracked and still needs committing.
+- After the move to root, `node_modules` stayed in the leftover `v5/` folder; run `npm install` at the root before a local `next build` (Cloudflare installs its own).
 
 ## Open items
-- Owner to supply: real images, role/year/stack/what-I-did for IKIO Technologies, RLUX, DHOA, IKIO LED Lighting (and optionally Rowdy Meals tech side), `ANTHROPIC_API_KEY` (and model/cost choice), contact-form email provider.
+- Owner to supply: real images, role/year/stack/what-I-did for IKIO Technologies, RLUX, DHOA, IKIO LED Lighting (and optionally Rowdy Meals tech side), Search Console removals + sitemap resubmit (see "Search Console cleanup").
 - Optional border on dark brand buttons; test with VoiceOver/Safari/Firefox; run `npm run sync:linkedin` logged in for the first time and report any issue; confirm the real before/after page-load numbers if they differ from LinkedIn's 9s → 0.6s; optionally render education with logos.
 - The owner commits manually; never run `git commit`.
 

@@ -4,7 +4,7 @@ import { projects } from "@/data/projects";
 import { getImages } from "@/lib/images";
 
 export const SITE = "https://adityanamansingh.com";
-export const SITE_DESC = "Full Stack & AI Engineer with 6+ years in Laravel, Node.js, Vue and Gemini. Case studies, an interactive terminal, and how to reach me.";
+export const SITE_DESC = "Senior Software Engineer in Delhi NCR building full-stack and AI products with Laravel, Node.js, Vue 3 and Gemini (6+ years). Case studies, résumé and contact.";
 
 /** Metadata for an inner page: title, description, canonical, Open Graph and Twitter in one place (the OG image comes from the route's opengraph-image file). */
 export function pageMeta({ title, description, path, type = "website", keywords }: { title: string; description: string; path: string; type?: "website" | "article" | "profile"; keywords?: string[] }): Metadata {
@@ -68,7 +68,7 @@ export function siteJsonLd() {
     "@type": "Person",
     "@id": `${SITE}/#person`,
     name: profile.name,
-    alternateName: ["Aditya Singh", "Aditya Naman"],
+    alternateName: ["Aditya Singh", "Aditya Naman", "Naman Singh"],
     url: SITE,
     image: `${SITE}/images/portrait.jpg`,
     jobTitle: experience[0].role,

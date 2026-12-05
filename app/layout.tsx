@@ -11,16 +11,16 @@ const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: 
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: "Aditya Naman Singh — Full Stack & AI Engineer", template: "%s · Aditya Naman Singh" },
+  title: { default: "Aditya Naman Singh — Senior Full Stack & AI Engineer", template: "%s · Aditya Naman Singh" },
   description: SITE_DESC,
   applicationName: "Aditya Naman Singh",
   authors: [{ name: "Aditya Naman Singh", url: SITE }],
   creator: "Aditya Naman Singh",
-  keywords: ["Aditya Naman Singh", "Full Stack Engineer", "AI Engineer", "Laravel", "Node.js", "Vue 3", "Gemini", "RAG", "Delhi NCR", "portfolio"],
+  keywords: ["Aditya Naman Singh", "Full Stack Engineer", "AI Engineer", "Laravel", "Node.js", "Vue 3", "Gemini", "RAG", "Delhi NCR", "Senior Software Engineer", "Full Stack Developer India", "Laravel Developer", "Vue.js Developer", "portfolio"],
   alternates: { canonical: "/" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
-  openGraph: { title: "Aditya Naman Singh — Full Stack & AI Engineer", description: SITE_DESC, url: SITE, siteName: "Aditya Naman Singh", locale: "en_IN", type: "profile", firstName: "Aditya", lastName: "Singh" },
-  twitter: { card: "summary_large_image", title: "Aditya Naman Singh — Full Stack & AI Engineer", description: SITE_DESC },
+  openGraph: { title: "Aditya Naman Singh — Senior Full Stack & AI Engineer", description: SITE_DESC, url: SITE, siteName: "Aditya Naman Singh", locale: "en_IN", type: "profile", firstName: "Aditya", lastName: "Singh" },
+  twitter: { card: "summary_large_image", title: "Aditya Naman Singh — Senior Full Stack & AI Engineer", description: SITE_DESC },
 };
 export const viewport: Viewport = { themeColor: "#14161b", colorScheme: "dark light", viewportFit: "cover" };
 
